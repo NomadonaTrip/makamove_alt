@@ -26,6 +26,10 @@
     --glow-move:0 0 24px rgba(255,45,111,.45), 0 0 64px rgba(255,45,111,.18);
     --glow-bulb:0 0 18px rgba(255,182,39,.50), 0 0 48px rgba(255,182,39,.20);
     --ease-show:cubic-bezier(.16,1,.3,1);
+    /* easeInOutSine: every light show (cones, floods, beams) swings like a pendulum, slow at each end */
+    --ease-sine:cubic-bezier(.37,0,.63,1);
+    /* an iOS-style UI spring: one ~4% overshoot, settled by ~0.6s */
+    --spring:linear(0, .023, .081, .162, .257, .358, .458, .554, .642, .722, .791, .85, .9, .939, .971, .995, 1.013, 1.025, 1.033, 1.037, 1.038, 1.038, 1.036, 1.033, 1.029, 1.025, 1.021, 1.018, 1.014, 1.011, 1.008, 1.006, 1.004, 1.003, 1.001, 1);
     --gutter:clamp(16px, 4vw, 40px);
   }
   *{box-sizing:border-box; margin:0; padding:0}
@@ -108,10 +112,43 @@
     .rundown{top:calc(40px + env(safe-area-inset-top, 0px)); right:var(--gutter); left:var(--gutter); transform:none; flex-direction:row; gap:4px}
     .rundown a{flex:1 1 0; padding:6px 0; transition:flex-grow .45s var(--ease-show)}
     .rundown a.on{flex-grow:3}
-    .rundown i, .rundown a.on i{width:100%; height:3px}
+    .rundown i, .rundown a.on i{width:100%; height:4px}
     .rundown b{transform-origin:0 50%; transform:scaleX(var(--f, 0))}
     .rundown span{display:none}
   }
+
+  /* ===== invitations: "your move" at the controls, an idle nudge, and scroll cues ===== */
+  .yourmove{font-family:var(--display); font-weight:800; text-transform:uppercase; letter-spacing:.1em; font-size:.875rem; line-height:1; color:var(--ink); margin:0 0 12px}
+  .yourmove em{font-style:normal; color:var(--move-soft)}
+  .yourmove.nudge{animation:ympulse .6s var(--ease-show)}
+  @keyframes ympulse{40%{transform:scale(1.08); color:#fff}}
+  .opts.nudge .opt:enabled{animation:wiggle .42s ease-in-out both}
+  .opts.nudge .opt:nth-child(2){animation-delay:40ms} .opts.nudge .opt:nth-child(3){animation-delay:80ms}
+  .opts.nudge .opt:nth-child(4){animation-delay:120ms} .opts.nudge .opt:nth-child(5){animation-delay:160ms}
+  @keyframes wiggle{20%{transform:translateX(-3px) rotate(-1.2deg)} 45%{transform:translateX(3px) rotate(1.2deg)} 70%{transform:translateX(-2px)} 100%{transform:none}}
+  .hero .cue{bottom:calc(max(32px, calc(env(safe-area-inset-bottom, 0px) + 20px)) + 96px); z-index:5; color:#fff6f0; text-shadow:0 1px 12px #080b16cc}
+  .hero .cue{animation:cuein .8s 1.8s var(--ease-show) both}
+  .hero .cue{font-size:.875rem; gap:12px} .hero .cue .chev{grid-template-columns:repeat(5, 8px); gap:4px}
+  .hero .cue .chev i{width:8px; height:8px; background:#fff6f0; opacity:.4}
+  @keyframes cuein{from{opacity:0; translate:0 10px}}
+  .more-cue{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); z-index:60; pointer-events:none;
+    display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:999px; background:#080b16d9; box-shadow:inset 0 0 0 1px #fff6f033;
+    font-family:var(--display); font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-size:.8125rem; color:#fff6f0;
+    transform:translate(-50%, 10px); opacity:0; transition:opacity .16s, transform .16s var(--ease-show)}
+  .more-cue.on{opacity:1; transform:translate(-50%, 0); transition:opacity .36s, transform .36s var(--ease-show)}
+  .more-cue .chev{display:grid; grid-template-columns:repeat(5, 5px); gap:2px}
+  .more-cue .chev i{width:5px; height:5px; border-radius:50%; background:var(--move-soft); opacity:.2; animation:chase 1.4s infinite}
+  .more-cue .chev i:nth-child(1),.more-cue .chev i:nth-child(5){grid-row:1} .more-cue .chev i:nth-child(2),.more-cue .chev i:nth-child(4){grid-row:2; animation-delay:.15s}
+  .more-cue .chev i:nth-child(3){grid-row:3; animation-delay:.3s}
+  .more-cue .chev i:nth-child(1){grid-column:1} .more-cue .chev i:nth-child(2){grid-column:2} .more-cue .chev i:nth-child(3){grid-column:3}
+  .more-cue .chev i:nth-child(4){grid-column:4} .more-cue .chev i:nth-child(5){grid-column:5}
+  /* "Play a round" marker on the rundown until the sample round is played */
+  .rundown a[data-sec="show"] i{overflow:visible}
+  .rundown a[data-sec="show"] i::after{content:""; position:absolute; left:50%; top:-12px; width:7px; height:7px; margin-left:-3.5px; border-radius:50%;
+    background:var(--move); box-shadow:0 0 8px var(--move); animation:playdot 1.6s ease-in-out infinite}
+  @media (min-width:601px) and (min-height:501px){ .rundown a[data-sec="show"] i::after{left:auto; right:10px; top:50%; margin:-3.5px 0 0} }
+  .rundown.played a[data-sec="show"] i::after{content:none}
+  @keyframes playdot{50%{transform:scale(.6); opacity:.5}}
 
   /* ============ 1 · COLD OPEN ============ */
   .hero{position:relative; height:100svh; min-height:640px; overflow:hidden; display:grid; place-items:center; text-align:center; isolation:isolate}
@@ -120,8 +157,8 @@
   /* spotlights: cones hung from the rig, sweeping */
   .cone{position:absolute; top:-8%; left:50%; width:52vmax; height:125%; transform-origin:50% 0; z-index:0; pointer-events:none;
     clip-path:polygon(47% 0, 53% 0, 100% 100%, 0 100%); filter:blur(10px); mix-blend-mode:screen}
-  .cone.a{background:linear-gradient(180deg, rgba(210,225,255,.30), rgba(110,155,255,.07) 65%, transparent); animation:sweepA 10s ease-in-out infinite alternate}
-  .cone.b{background:linear-gradient(180deg, rgba(255,160,190,.30), rgba(255,45,111,.07) 65%, transparent); animation:sweepB 12s ease-in-out infinite alternate}
+  .cone.a{background:linear-gradient(180deg, rgba(210,225,255,.30), rgba(110,155,255,.07) 65%, transparent); animation:sweepA 10s var(--ease-sine) infinite alternate}
+  .cone.b{background:linear-gradient(180deg, rgba(255,160,190,.30), rgba(255,45,111,.07) 65%, transparent); animation:sweepB 12s var(--ease-sine) infinite alternate}
   @keyframes sweepA{0%{transform:translateX(-120%) rotate(-30deg)} 100%{transform:translateX(-70%) rotate(-12deg)}}
   @keyframes sweepB{0%{transform:translateX(20%) rotate(30deg)} 100%{transform:translateX(-30%) rotate(10deg)}}
   /* the stage floor: LED dots in perspective, a pink pool of light */
@@ -371,17 +408,17 @@
   .pod .sil::before{content:""; position:absolute; left:50%; bottom:78%; width:44%; aspect-ratio:1; transform:translateX(-50%); border-radius:50%; background:#03050C}
   .pod.l .sil{filter:drop-shadow(3px -1px 0 rgba(150,180,255,.75)) drop-shadow(6px 0 10px rgba(110,155,255,.5))}
   .pod.r .sil{filter:drop-shadow(-3px -1px 0 rgba(255,122,166,.8)) drop-shadow(-6px 0 10px rgba(255,45,111,.5))}
-  /* in the swipe scene's studio the players are the couple from the hero photo, each on a portrait card standing on
+  /* in the swipe scene's studio (and on the show's set) the players are the couple from the hero photo, each on a portrait card standing on
      their podium, angled toward the other like the podium below it and rimmed in that podium's colour.
      contestant-her.jpg / contestant-him.jpg are 320×426 crops of the 2× upscaled family.jpg */
-  #studio .pod .pcard{position:absolute; left:7%; right:7%; bottom:47%; aspect-ratio:3 / 4; border-radius:10px; overflow:hidden; background:var(--stage-800)}
-  #studio .pod .pcard img{display:block; width:100%; height:100%; object-fit:cover; filter:contrast(1.04) saturate(1.05)}
+  .pod .pcard{position:absolute; left:7%; right:7%; bottom:47%; aspect-ratio:3 / 4; border-radius:10px; overflow:hidden; background:var(--stage-800)}
+  .pod .pcard img{display:block; width:100%; height:100%; object-fit:cover; filter:contrast(1.04) saturate(1.05)}
   /* a glossy sheen across the card, and a soft floor shadow on its lower edge */
-  #studio .pod .pcard::after{content:""; position:absolute; inset:0; pointer-events:none;
+  .pod .pcard::after{content:""; position:absolute; inset:0; pointer-events:none;
     background:linear-gradient(125deg, rgba(255,255,255,.22), transparent 38%), linear-gradient(180deg, transparent 70%, rgba(8,11,22,.45))}
-  #studio .pod.l .pcard{transform:perspective(500px) rotateY(16deg);
+  .pod.l .pcard{transform:perspective(500px) rotateY(16deg);
     box-shadow:0 0 0 2px rgba(150,180,255,.95), 0 0 24px rgba(110,155,255,.6), 0 20px 34px rgba(0,0,0,.55)}
-  #studio .pod.r .pcard{transform:perspective(500px) rotateY(-16deg);
+  .pod.r .pcard{transform:perspective(500px) rotateY(-16deg);
     box-shadow:0 0 0 2px rgba(255,122,166,.95), 0 0 24px rgba(255,45,111,.6), 0 20px 34px rgba(0,0,0,.55)}
   .pod .base{position:absolute; left:0; right:0; bottom:0; height:52%; clip-path:polygon(6% 0, 94% 0, 100% 100%, 0 100%);
     background:linear-gradient(180deg, var(--stage-700), var(--stage-850) 70%)}
@@ -642,21 +679,24 @@
 
   /* shared: answer buttons (the first move and the show). A-E letters, as on a quiz board */
   .opts{display:grid; gap:10px; margin-top:22px}
-  .opt{display:flex; align-items:center; gap:14px; width:100%; min-height:56px; padding:10px 16px 10px 10px; border-radius:14px; border:0; cursor:pointer; text-align:left;
-    font:inherit; font-weight:600; font-size:1.0625rem; line-height:1.3; color:var(--ink); background:var(--stage-900);
-    box-shadow:inset 0 0 0 1px rgba(174,182,214,.35); transition:background .15s, box-shadow .2s, opacity .3s, transform .1s}
-  .opt .k{flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:10px;
+  /* answer cards: raised by a lighter surface, a hairline and a top highlight (no soft shadows on the dark stage);
+     the hard 3px bottom edge says "press me". Pressing squashes in 90ms; letting go springs back past rest and settles. */
+  .opt{display:flex; align-items:center; gap:14px; width:100%; min-height:60px; padding:12px 16px 12px 12px; border-radius:12px; border:0; cursor:pointer; text-align:left;
+    font:inherit; font-weight:600; font-size:1.0625rem; line-height:1.3; color:var(--ink); background:#1a1d2b;
+    box-shadow:inset 0 1px 0 #ffffff12, inset 0 0 0 1px #ffffff1f, 0 3px 0 #05070d;
+    transition:background .15s, box-shadow .15s, opacity .3s, transform 420ms var(--spring)}
+  .opt .k{flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:8px;
     font-family:var(--display); font-weight:900; font-size:1.125rem; line-height:1; color:var(--bulb);
     background:rgba(255,182,39,.1); box-shadow:inset 0 0 0 1px rgba(255,182,39,.35)}
-  @media (hover:hover){ .opt:hover:enabled{background:var(--stage-700); box-shadow:inset 0 0 0 1px var(--spotlight-soft)} }
-  .opt:active:enabled{transform:scale(.985)}
-  .opt:disabled{cursor:default}
+  @media (hover:hover){ .opt:hover:enabled{background:#20243a; box-shadow:inset 0 1px 0 #ffffff17, inset 0 0 0 1px #ffffff33, 0 3px 0 #05070d} }
+  .opt:active:enabled{transform:translateY(2px) scale(.97); box-shadow:inset 0 1px 0 #ffffff12, inset 0 0 0 1px #ffffff33, 0 1px 0 #05070d; transition-duration:.15s, .09s, .3s, 90ms; transition-timing-function:ease-out}
+  .opt:disabled{cursor:default; box-shadow:inset 0 0 0 1px #ffffff1a}
   .opt.dim{opacity:.32}
   /* final answer: the chosen option flashes gold as it locks */
   .opt.final{background:var(--bulb); color:var(--stage-900); box-shadow:0 0 34px rgba(255,182,39,.6); animation:final .9s steps(1) both}
   .opt.final .k{color:var(--stage-900); background:rgba(8,11,22,.12); box-shadow:none}
   @keyframes final{0%,32%,64%{filter:brightness(1.3)} 16%,48%{filter:brightness(.75)} 100%{filter:none}}
-  .opt.mine{box-shadow:inset 0 0 0 2px #fff}
+  .opt.mine{background:#20243a; box-shadow:inset 0 0 0 2px #fff}
   .opt.theirs{box-shadow:inset 0 0 0 2px var(--bulb), 0 0 26px rgba(255,182,39,.32)}
   .opt .tag{margin-left:auto; flex:none; padding:4px 10px; border-radius:999px; font-size:.75rem; font-weight:700; color:var(--stage-900); animation:rise .3s var(--ease-show) both}
   .tag.you{background:#fff} .tag.them{background:var(--bulb)}
@@ -672,7 +712,7 @@
     background:linear-gradient(180deg, rgba(160,190,255,.6), rgba(47,107,255,.16) 60%, transparent)}
   .fl.pk{background:linear-gradient(180deg, rgba(255,150,190,.55), rgba(255,45,111,.14) 60%, transparent)}
   .fl.wh{background:linear-gradient(180deg, rgba(255,255,255,.6), rgba(210,225,255,.14) 60%, transparent)}
-  .rant .stick.flood .fl{animation:flood 2.9s cubic-bezier(.45,0,.25,1) var(--d) both}
+  .rant .stick.flood .fl{animation:flood 2.9s var(--ease-sine) var(--d) both}
   @keyframes flood{0%{opacity:0; rotate:var(--a0)} 10%{opacity:1} 38%{rotate:var(--a1)} 64%{rotate:var(--a2)} 84%{opacity:1; rotate:var(--a3)} 100%{opacity:0; rotate:var(--a3)}}
   /* the house goes darker than the screen: only the studio and the crowd dim; the screen and its bulb frame stay lit */
   .rant .studio, .rant .st-crowd{filter:brightness(calc(1 - var(--dk, 0) * .82))}
@@ -710,7 +750,7 @@
 
   /* ============ 5 · THE SHOW: cross the line together ============ */
   .show{position:relative; overflow:hidden; isolation:isolate; min-height:100svh; display:flex; flex-direction:column; align-items:center; text-align:center;
-    padding:clamp(100px, 14svh, 150px) var(--gutter) clamp(110px, 16svh, 170px);
+    --sign-top:clamp(100px, 14svh, 150px); padding:var(--sign-top) var(--gutter) clamp(110px, 16svh, 170px);
     background:radial-gradient(70% 45% at 50% 16%, #13204a, var(--stage-900) 72%)}
   .sh-room{position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden}
   .sh-room > *{position:absolute}
@@ -718,14 +758,16 @@
     background:repeating-conic-gradient(rgba(255,182,39,.13) 0 5deg, transparent 5deg 13deg); animation:spin 30s linear infinite;
     -webkit-mask:radial-gradient(circle, #000 0, #000 8vmax, transparent 46vmax); mask:radial-gradient(circle, #000 0, #000 8vmax, transparent 46vmax)}
   /* two rings of bulbs overhead: gold outside, pink inside, chasing */
-  .sh-rig{left:50%; top:-15svh; width:min(140vw, 2000px); height:32svh; transform:translateX(-50%); border-radius:50%;
+  /* the rig's two bulb garlands hang above the sign: each arc's lowest point is pinned to the sign's top edge
+     (the section's top padding, --sign-top), so the dots never run through the LED letters */
+  .sh-rig{left:50%; top:calc(var(--sign-top) - 18px - 32svh); width:min(140vw, 2000px); height:32svh; transform:translateX(-50%); border-radius:50%;
     border:6px dotted var(--bulb-soft); box-shadow:0 0 50px rgba(255,182,39,.35), inset 0 -12px 50px rgba(255,182,39,.2);
     animation:marq 1.6s steps(2) infinite; transition:opacity 1.2s, border-color .4s}
-  .sh-rig.r2{top:-9svh; width:min(100vw, 1400px); height:22svh; border-color:var(--move-soft); box-shadow:0 0 40px rgba(255,45,111,.35); animation-delay:.8s}
+  .sh-rig.r2{top:calc(var(--sign-top) - 42px - 22svh); width:min(100vw, 1400px); height:22svh; border-color:var(--move-soft); box-shadow:0 0 40px rgba(255,45,111,.35); animation-delay:.8s}
   .sb{top:-4svh; left:calc(var(--x) - 10vmax); width:20vmax; height:125%; transform-origin:50% 0; rotate:var(--r);
     clip-path:polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter:blur(8px); mix-blend-mode:screen;
     background:linear-gradient(180deg, rgba(210,225,255,.34), rgba(110,155,255,.08) 70%, transparent);
-    animation:idle 7s ease-in-out var(--d) infinite alternate; transition:opacity 1s}
+    animation:idle 7s var(--ease-sine) var(--d) infinite alternate; transition:opacity 1s}
   .sb.pk{background:linear-gradient(180deg, rgba(255,160,190,.36), rgba(255,45,111,.08) 70%, transparent)}
   @keyframes idle{to{rotate:calc(var(--r) * -1)}}
   .sh-floor{left:50%; bottom:-8svh; width:min(130vw, 1700px); height:40svh; transform:translateX(-50%); border-radius:50%;
@@ -749,7 +791,7 @@
   .show.enter .sh-rig{animation:rigon 1.3s steps(1) both, marq 1.6s steps(2) 1.3s infinite}
   .show.enter .sh-rig.r2{animation:rigon 1.3s steps(1) .15s both, marq 1.6s steps(2) 2.1s infinite}
   @keyframes rigon{0%{opacity:.08} 20%{opacity:.8} 26%{opacity:.12} 46%{opacity:1} 52%{opacity:.3} 70%,100%{opacity:1}}
-  .show.enter .sb{animation:beamin 1.2s var(--ease-show) 1s both, idle 7s ease-in-out 2.2s infinite alternate}
+  .show.enter .sb{animation:beamin 1.2s var(--ease-sine) 1s both, idle 7s var(--ease-sine) 2.2s infinite alternate}
   @keyframes beamin{0%{opacity:0; rotate:calc(var(--r) * 3)} 100%{opacity:1; rotate:var(--r)}}
   .show.enter .sh-flash{animation:flash 1.1s ease-out 1.05s both}
   @keyframes flash{0%{opacity:0} 8%{opacity:.9} 100%{opacity:0}}
@@ -762,7 +804,7 @@
   .show.hold .sb{opacity:.4}
   /* a match: gold beams thrash, the bulbs race, rays turn behind the console */
   .show.win .sh-rays{opacity:1}
-  .show.win .sb{background:linear-gradient(180deg, rgba(255,214,140,.5), rgba(255,182,39,.12) 70%, transparent); animation:party .42s ease-in-out infinite alternate}
+  .show.win .sb{background:linear-gradient(180deg, rgba(255,214,140,.5), rgba(255,182,39,.12) 70%, transparent); animation:party .42s var(--ease-sine) infinite alternate}
   .show.win .sb:nth-of-type(even){animation-delay:-.21s}
   @keyframes party{from{rotate:calc(var(--r) - 14deg)} to{rotate:calc(var(--r) + 14deg)}}
   .show.win .sh-rig{border-color:#FFE3A6; animation:marq .3s steps(2) infinite}
@@ -804,7 +846,11 @@
   .meter.over .m-line em, .meter.over .couple{color:var(--bulb)}
   .meter.over .ch{animation:heartpop .6s cubic-bezier(.34,1.56,.64,1) both}
   @keyframes heartpop{0%{transform:translateY(6px) scale(.4); opacity:0} 60%{transform:translateY(-2px) scale(1.15); opacity:1} 100%{transform:none; opacity:1}}
-  .gs-body{min-height:360px; margin-top:14px; display:flex; flex-direction:column}
+  .gs-body{position:relative; min-height:360px; margin-top:14px; display:flex; flex-direction:column}
+  .gs-body.swap{overflow:clip; overflow-clip-margin:6px}
+  .gs-body.swap *{transition:none !important}
+  .gs-ghost{position:absolute; inset:0 0 auto; display:flex; flex-direction:column; pointer-events:none}
+  #gsProg{display:inline-block}
   .gs-cat{font-size:.9375rem; font-weight:600; color:var(--ink-dim)}
   .gs-q{margin-top:6px; font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:clamp(1.6rem, 3vw, 2.25rem); line-height:1; letter-spacing:.01em; text-wrap:balance}
   .gs-foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; min-height:52px; margin-top:16px}
@@ -812,9 +858,9 @@
   .gs-gain{font-family:var(--display); font-weight:900; font-size:2.25rem; line-height:1; color:var(--bulb); text-shadow:var(--glow-bulb); animation:rise .3s var(--ease-show) both}
   .gbtn{min-height:48px; padding:0 26px; border-radius:999px; border:0; cursor:pointer;
     font-family:var(--display); font-weight:800; font-size:1.125rem; letter-spacing:.06em; text-transform:uppercase; line-height:1;
-    color:var(--stage-900); background:var(--ink); box-shadow:0 4px 0 var(--stay-soft); transition:transform .1s, box-shadow .1s, filter .15s}
+    color:var(--stage-900); background:var(--ink); box-shadow:0 4px 0 var(--stay-soft); transition:transform 420ms var(--spring), box-shadow .1s, filter .15s}
   @media (hover:hover){ .gbtn:hover{filter:brightness(.92)} }
-  .gbtn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--stay-soft)}
+  .gbtn:active{transform:translateY(3px) scale(.96); box-shadow:0 1px 0 var(--stay-soft); transition-duration:90ms, .1s, .15s; transition-timing-function:ease-out}
   .gbtn.lg{min-height:64px; padding:0 40px; font-size:1.375rem}
   .gs-center{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center}
   .gs-center > p{max-width:40ch; font-size:1.0625rem; color:var(--ink-dim)}
@@ -956,7 +1002,7 @@
   .rundown a.on b { box-shadow: none; }
   .rundown.paper a.on b { background: var(--program-accent); }
   .rundown:has(a.on:is([data-sec="top"], [data-sec="pitch"], [data-sec="gamerules"])) i {
-    background: #715a694d;
+    background: rgba(255,246,240,.38);
   }
 
   /* ============ HERO: an inset photo frame (pattern after wemetvia.com) ============
@@ -1099,8 +1145,8 @@
   /* The pinned scene owns its scroll position when the answer panel changes size. */
   .rant { overflow-anchor: none; }
   .gs-q { font: 700 clamp(1.375rem, 1.12rem + 1.1vw, 2rem)/1.2 var(--body); letter-spacing: 0; text-transform: none; }
-  .opt { border-radius: 7px; }
-  .opt .k { border-radius: 4px; }
+  .opt { border-radius: 12px; }
+  .opt .k { border-radius: 8px; }
   .gbtn { border-radius: 6px; box-shadow: none; }
   .gbtn:active { box-shadow: none; }
   .invite { border-radius: 10px; background: #181a28; box-shadow: inset 0 0 0 1px #766453; }
@@ -1120,7 +1166,7 @@
     .hero-sub { margin-top: 0; }
     .pitch { grid-template-columns: 1fr; }
     .pitch .marquee { grid-row: auto; }
-    .show { padding-top: 82px; }
+    .show { --sign-top: 82px; padding-top: var(--sign-top); }
     .show .led { width: min(240px, 82%); }
     .sh-sub { max-width: 30ch; }
     .console { margin-top: 20px; }
@@ -1162,11 +1208,12 @@
   <a href="#swipe" data-sec="swipe"><i><b></b></i><span>Before</span></a>
   <a href="#pitch" data-sec="pitch"><i><b></b></i><span>How it works</span></a>
   <a href="#gamerules" data-sec="gamerules"><i><b></b></i><span>How we find your match</span></a>
-  <a href="#show" data-sec="show"><i><b></b></i><span>The show</span></a>
+  <a href="#show" data-sec="show"><i><b></b></i><span>Play a round</span></a>
   <a href="#gameover" data-sec="gameover"><i><b></b></i><span>Date begins</span></a>
   <a href="#rules" data-sec="rules"><i><b></b></i><span>Safety</span></a>
   <a href="#join" data-sec="join"><i><b></b></i><span>Join the waitlist</span></a>
 </nav>
+<div class="more-cue" id="moreCue" aria-hidden="true"><span class="chev"><i></i><i></i><i></i><i></i><i></i></span>Keep scrolling</div>
 <main>
   <!-- 1 · COLD OPEN -->
   <section class="hero" id="top" aria-labelledby="h-top">
@@ -1183,6 +1230,7 @@
           <p class="byline">An online matchmaking game show that connects compatible companions.</p>
         </div>
       </div>
+      <div class="cue" aria-hidden="true">Scroll<span class="chev"><i></i><i></i><i></i><i></i><i></i></span></div>
       <div class="hero-act"><a class="cta" href="#waitlist">Find your match</a></div>
     </div>
   </section>
@@ -1231,6 +1279,7 @@
       <div class="ontv" id="onTv"><div class="tvmist" aria-hidden="true"></div><div class="marquee" aria-hidden="true"><span class="mark"><span>Make</span><i>a</i><span>Move</span></span></div><p class="announce" aria-hidden="true">Meet <span>the one meant for you.</span></p>
       <div class="tvq" id="tvq"><div class="tvq-card">
         <div id="fmAsk">
+          <p class="yourmove">Your move: <em>tap one</em></p>
           <h2 class="announce" id="h-fm">What matters most to you in a partner?</h2>
           <div class="opts" id="fmOpts" role="group" aria-labelledby="h-fm"></div>
           <p class="fm-note">One tap. No sign-up needed.</p>
@@ -1286,15 +1335,15 @@
       <i class="sb" style="--x:94%; --r:26deg; --d:-6s"></i>
       <div class="sh-rig"></div><div class="sh-rig r2"></div>
       <div class="sh-floor"></div>
-      <div class="pod l"><span class="sil"></span><span class="base"><span class="ph"></span></span></div>
-      <div class="pod r"><span class="sil"></span><span class="base"><span class="ph"></span></span></div>
+      <div class="pod l"><span class="pcard"><img src="contestant-her.jpg" width="320" height="426" alt="" loading="lazy" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
+      <div class="pod r"><span class="pcard"><img src="contestant-him.jpg" width="320" height="426" alt="" loading="lazy" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
       <div class="st-crowd"></div>
       <div class="sh-dim"></div>
       <div class="sh-cold"></div>
     </div>
     <h2 class="sr" id="h-show">Cross the line together</h2>
     <canvas class="led" id="ledShow" aria-hidden="true" data-lines="CROSS THE LINE|TOGETHER" data-lines-sm="CROSS THE|LINE|TOGETHER"></canvas>
-    <p class="host sh-sub">Clear 70% compatibility and the date is yours.</p>
+    <p class="host sh-sub">Answer 5 questions. Clear 70% and the date is yours.</p>
     <div class="console" id="gs">
       <div class="gs-head">
         <span>Sample round</span>
@@ -1306,7 +1355,7 @@
       </div>
       <div class="gs-score"><span>Compatibility</span><b class="num" id="gsScore">0%</b></div>
       <div class="meter" id="meter" role="meter" aria-label="Compatibility" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="m-line" id="mLine" aria-hidden="true"><em>The line: 70%</em></span>
+        <span class="m-line" id="mLine" aria-hidden="true"><em>Match line: 70%</em></span>
         <div class="m-track" aria-hidden="true"><div class="m-fill" id="mFill"></div></div>
         <div class="couple" id="couple" aria-hidden="true">
           <svg class="ch" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z" fill="currentColor"/></svg>
@@ -1577,9 +1626,10 @@
   /* the studio is revealed a layer at a time as the camera pulls back */
   const rLayers = [
     [st('.st-haze, .st-led'), .62, .71], [st('.st-floor, .st-refl'), .65, .74],
-    [st('.pod'), .68, .77], [st('.st-rig, .st-beam'), .71, .8], [[$('stCrowd')], .75, .84]
+    [st('.pod'), .68, .77], [st('.st-rig, .st-beam'), .71, .8, true], [[$('stCrowd')], .75, .84]
   ];
   const centreMQ = matchMedia('(min-width:901px) and (min-height:501px)');
+  const sineIO = t => (1 - Math.cos(Math.PI * t)) / 2;   // easeInOutSine, for the lights
   const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const rT = rcards.map((c, i) => .03 + i * .08);
   const rDir = rcards.map((c, i) => i % 2 ? 1 : -1);
@@ -1673,7 +1723,7 @@
     fr.style.left = (fx - 12) + 'px'; fr.style.top = (fy - 12) + 'px';
     fr.style.width = (rStick.clientWidth * sc + 24) + 'px'; fr.style.height = (rStick.clientHeight * sc + 24) + 'px';
     fr.style.opacity = seg(p, .62, .7).toFixed(3);
-    rLayers.forEach(([els, a, b]) => { const o = seg(p, a, b); els.forEach(e => e.style.opacity = o.toFixed(3)); });
+    rLayers.forEach(([els, a, b, sine]) => { const o = sine ? sineIO(seg(p, a, b)) : seg(p, a, b); els.forEach(e => e.style.opacity = o.toFixed(3)); });
 
     /* the big screen's sign powers up while the camera pulls back: bulbs, wordmark, box and backdrop, the line; then the house lights go gold */
     /* headlights in the mist: white bulbs, then the words "Make A Move", fade in slowly through the fog while the pieces fall;
@@ -1940,8 +1990,8 @@
           (theirs ? '<span class="tag them">Their answer</span>' : '') + (mine ? '<span class="tag you">You</span>' : ''));
       }).join('');
       const foot = g.phase === 'locked' ? '<p class="gs-lockline" role="status">Answer locked.</p>'
-        : g.phase === 'reveal' ? '<span class="gs-gain" role="status">+' + g.gain + '%</span><button type="button" class="gbtn" data-act="next" data-focus>' + (g.q === N - 1 ? 'Final move' : 'Next question') + '</button>' : '';
-      gsBody.innerHTML = '<p class="gs-cat">' + esc(q.cat) + ' (' + note(q.weight) + ')</p><h3 class="gs-q">' + esc(q.text) + '</h3>' +
+        : g.phase === 'reveal' ? '<span class="gs-gain" role="status">+' + g.gain + '%</span>' : '';
+      gsBody.innerHTML = (g.phase === 'ask' ? '<p class="yourmove">Your move: <em>tap an answer</em></p>' : '') + '<p class="gs-cat">' + esc(q.cat) + ' (' + note(q.weight) + ')</p><h3 class="gs-q">' + esc(q.text) + '</h3>' +
         '<div class="opts">' + opts + '</div><div class="gs-foot">' + foot + '</div>';
     } else if (g.phase === 'move'){
       gsBody.innerHTML = '<div class="gs-center"><p class="gs-lead">Five questions down. One move left.</p><button type="button" class="gbtn lg" data-act="move" data-focus>Make your move</button></div>';
@@ -1964,10 +2014,84 @@
     if (g.phase !== 'ask') return;
     const r = round(), q = r[g.q], d = Math.abs(i - q.theirs), agree = d === 0 ? 1 : d === 1 ? .5 : 0;
     const total = r.reduce((s, x) => s + x.weight, 0), earned = g.earned + q.weight * agree, score = Math.round(100 * earned / total);
-    g.picked = i; g.phase = 'locked'; Snd.play('lock'); render();
-    gLater(() => { g.phase = 'reveal'; g.gain = score - g.score; g.score = score; g.earned = earned; Snd.play('reveal', agree > 0); render(); }, 800);
+    g.picked = i; g.phase = 'locked'; Snd.play('lock'); render(); bump(i);
+    gLater(() => { g.phase = 'reveal'; g.gain = score - g.score; g.score = score; g.earned = earned; Snd.play('reveal', agree > 0); render(); popTheirs();
+      gLater(next, 1300);   // a beat to see their answer and the gain, then the next question rolls in on its own
+    }, 800);
   }
-  function next(){ if (g.q < N - 1){ g.q++; g.picked = null; g.phase = 'ask'; } else g.phase = 'move'; render(); }
+  /* ---------- card motion, after an iOS pull-to-refresh: cards linked by springs ----------
+     Each card chases the one above it, so it starts a beat later, the gaps stretch as the stack speeds up and close
+     as it lands, and every card overshoots ~10% and settles. Translation only, no scaling. */
+  const SPRING = getComputedStyle(document.documentElement).getPropertyValue('--spring').trim() || 'ease-out';
+  const tiles = () => [...gsBody.querySelectorAll('.opts .opt')];
+  /* picking a card: it pops, and the others are shoved away from it and spring back, farther ones a beat later */
+  const OUTK = 'cubic-bezier(.2, .8, .3, 1)', INOUT = 'cubic-bezier(.45, 0, .35, 1)';
+  function bump(i){
+    tiles().forEach((t, j) => {
+      const d = j - i, dim = t.classList.contains('dim') ? .32 : 1;
+      if (!d) t.animate([{ transform:'scale(1)', easing:OUTK }, { transform:'scale(1.035)', offset:.3, easing:INOUT }, { transform:'scale(.995)', offset:.65, easing:INOUT }, { transform:'scale(1)' }],
+        { duration:560 });
+      else { const s = Math.sign(d) * 7;
+        t.animate([{ transform:'none', opacity:1, easing:OUTK }, { transform:'translateY(' + s + 'px)', offset:.28, easing:INOUT }, { transform:'translateY(' + (-s * .22) + 'px)', offset:.65, easing:INOUT }, { transform:'none', opacity:dim }],
+          { duration:620, delay:(Math.abs(d) - 1) * 55, fill:'backwards' }); }
+    });
+  }
+  function popTheirs(){
+    const t = gsBody.querySelector('.opt.theirs');
+    if (t) t.animate([{ transform:'scale(1)', easing:OUTK }, { transform:'scale(1.03)', offset:.32, easing:INOUT }, { transform:'scale(1)' }], { duration:520 });
+  }
+  /* "Next question": the old cards are pulled up and out as a chain, and the new ones rise into place behind them as a
+     chain. Tuned against the reference: ~10% overshoot on every card, gaps stretching up to ~25% of the travel. */
+  const LEAD = { w:17, z:.58 }, LINK = { w:48, z:.62 }, OUT = { w:28, z:.9 }, RISE = 72, LIFT = -56;
+  let swap = null;
+  function chain(els, from, to, lead){
+    return { els, y:els.map(() => from), v:els.map(() => 0), to, lead };
+  }
+  function stepChain(c, dt){
+    for (let i = 0; i < c.els.length; i++){
+      const p = i ? LINK : c.lead, tgt = i ? c.y[i - 1] : c.to;
+      c.v[i] += (-p.w * p.w * (c.y[i] - tgt) - 2 * p.z * p.w * c.v[i]) * dt;
+    }
+    for (let i = 0; i < c.els.length; i++) c.y[i] += c.v[i] * dt;
+  }
+  const settled = c => c.y.every((y, i) => Math.abs(y - c.to) < .4 && Math.abs(c.v[i]) < 6);
+  const parts = root => [...root.querySelectorAll('.yourmove, .gs-cat, .gs-q, .opt, .gs-foot, .gs-center > *')];
+  function next(){
+    if (swap) return;
+    const oldHTML = gsBody.innerHTML, id = roundId;
+    if (g.q < N - 1){ g.q++; g.picked = null; g.phase = 'ask'; } else g.phase = 'move';
+    render();
+    const ghost = document.createElement('div');
+    ghost.className = 'gs-ghost'; ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true; ghost.innerHTML = oldHTML;
+    gsBody.prepend(ghost); gsBody.classList.add('swap');
+    const out = chain(parts(ghost), 0, LIFT, OUT), rise = chain(parts(gsBody).filter(el => !ghost.contains(el)), RISE, 0, LEAD);
+    const paint = () => {
+      out.els.forEach((el, i) => { el.style.transform = 'translateY(' + out.y[i].toFixed(2) + 'px)'; el.style.opacity = Math.max(0, 1 + out.y[i] / 24).toFixed(3); });
+      rise.els.forEach((el, i) => { el.style.transform = 'translateY(' + rise.y[i].toFixed(2) + 'px)'; el.style.opacity = Math.min(1, Math.max(0, (RISE - rise.y[i]) / 46)).toFixed(3); });
+    };
+    paint();
+    $('gsProg').animate([{ transform:'translateY(80%)', opacity:0 }, { transform:'none', opacity:1 }], { duration:600, delay:90, easing:SPRING, fill:'backwards' });
+    Snd.play('swipe');
+    const t0 = performance.now(), DELAY = 110; let last = t0, raf = 0;
+    const finish = () => {
+      cancelAnimationFrame(raf); swap = null;
+      ghost.remove(); gsBody.classList.remove('swap');
+      rise.els.forEach(el => { el.style.transform = ''; el.style.opacity = ''; });
+    };
+    const frame = now => {
+      if (id !== roundId) return finish();          // replayed mid-swap
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      for (let k = 0, n = Math.ceil(dt * 240); k < n; k++){
+        stepChain(out, dt / n);
+        if (now - t0 > DELAY) stepChain(rise, dt / n);   // the new stack follows the old one up, a beat behind
+      }
+      paint();
+      if (settled(rise) && out.y.every(y => y < LIFT * .7)) return finish();
+      raf = requestAnimationFrame(frame);
+    };
+    swap = { finish };
+    raf = requestAnimationFrame(frame);
+  }
   function makeMove(){
     g.phase = 'suspense'; g.suspense = 'locked'; show.classList.add('hold'); Snd.play('roll'); render();
     gLater(() => { g.suspense = 'breath'; render(); }, 900);
@@ -1979,14 +2103,17 @@
       render();
     }, 2400);
   }
+  let roundId = 0;
   function resetRound(){
+    roundId++;
     gTimers.forEach(clearTimeout); gTimers = [];
     Object.assign(g, { q:0, picked:null, phase:'ask', score:0, earned:0, gain:0, suspense:'locked' });
     show.classList.remove('win', 'lose', 'hold');
     render();
   }
   gs.addEventListener('click', e => {
-    const p = e.target.closest('[data-pick]'); if (p) return pick(+p.dataset.pick);
+    if (swap) return;   // cards are still landing
+    const p = e.target.closest('[data-pick]'); if (p){ rail.classList.add('played'); return pick(+p.dataset.pick); }
     const a = e.target.closest('[data-act]'); if (!a) return;
     ({ next, move:makeMove, again:resetRound })[a.dataset.act]();
   });
@@ -2156,9 +2283,33 @@
     history.replaceState(null, '', '#waitlist');
   });
 
+  /* ---------- invitations: after 3s idle, nudge an unanswered question once, or show "keep scrolling" ---------- */
+  let lastAct = performance.now();
+  const nudged = new Set(), moreCue = $('moreCue');
+  ['scroll', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, () => {
+    lastAct = performance.now(); moreCue.classList.remove('on');
+  }, { passive:true }));
+  const onScreen = (el, min = 40) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > min && r.top < innerHeight - min; };
+  function nudge(opts){
+    const card = opts.parentElement, line = card && card.querySelector('.yourmove');
+    [opts, line].forEach(el => { if (!el) return; el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); });
+    setTimeout(() => [opts, line].forEach(el => el && el.classList.remove('nudge')), 1200);
+  }
+  setInterval(() => {
+    if (performance.now() - lastAct < 3000 || document.hidden) return;
+    const fmLive = $('onTv').classList.contains('ask') && !fmOpts.dataset.locked && onScreen(fmOpts);
+    const gsOpts = gsBody.querySelector('.opts'), gsLive = g.phase === 'ask' && onScreen(gsOpts);
+    if (fmLive && !nudged.has('fm')){ nudged.add('fm'); nudge(fmOpts); }
+    const k = 'q' + g.q + '-' + roundId;
+    if (gsLive && !nudged.has(k)){ nudged.add(k); nudge(gsOpts); }
+    const quiet = $('top').getBoundingClientRect().bottom > innerHeight * .5 || ($('onTv').classList.contains('ask') && onScreen($('tvq')))
+      || onScreen(gs) || $('join').getBoundingClientRect().top < innerHeight;
+    moreCue.classList.toggle('on', !quiet);
+  }, 500);
+
   function update(){
     const hero = $('top'), hr = hero.getBoundingClientRect();
-    const hp = clamp(-hr.top / Math.max(1, hr.height - innerHeight)), hh = seg(hp, .04, .38), hs = ease(seg(hp, .4, .68));
+    const hp = clamp(-hr.top / Math.max(1, hr.height - innerHeight)), hh = seg(hp, 0, .38), hs = ease(seg(hp, .4, .68));
     hero.style.setProperty('--hp', hp.toFixed(3));
     hero.style.setProperty('--hy', (-hh * innerHeight * .22).toFixed(1) + 'px');
     hero.style.setProperty('--ho', (1 - hh).toFixed(3));
