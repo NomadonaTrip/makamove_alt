@@ -980,16 +980,16 @@
     color: var(--t);
     background: var(--paper);
   }
+  /* the logo stays the lit marquee sign (bulb run, pink neon rim, dark box), set on the paper like a poster */
   .pitch .marquee {
     grid-row: span 2;
+    justify-self: start;
+    max-width: 100%;
     margin: 0;
-    padding: 0;
-    background: none;
-    box-shadow: none;
   }
-  .pitch .marquee::before { content: none; }
-  .pitch .marquee .mark { font-size: clamp(2.5rem, 1.7rem + 3vw, 5rem); }
-  .pitch .marquee .mark i, .pitch .lead em { color: var(--program-accent); }
+  .pitch .marquee .mark { font-size: clamp(2rem, 1.1rem + 2.6vw, 3.75rem); color: var(--ink); }
+  .pitch .marquee .mark i { color: var(--move); }
+  .pitch .lead em { color: var(--program-accent); }
   .pitch .lead, .pitch .host { margin: 0; color: var(--t); text-wrap: pretty; }
   .pitch .host { color: var(--t-dim); font-size: clamp(1rem, .9rem + .45vw, 1.25rem); line-height: 1.6; }
   #pitch, #gamerules, #gameover, #rules, #join { scroll-margin-top: 96px; }
@@ -1057,7 +1057,7 @@
 
   @media (max-width: 760px) {
     .pitch { grid-template-columns: 1fr; }
-    .pitch .marquee { grid-row: auto; }
+    .pitch .marquee { grid-row: auto; margin-bottom: 16px; }
     .show { --sign-top: 82px; padding-top: var(--sign-top); }
     .show .led { width: min(240px, 82%); }
     .sh-sub { max-width: 30ch; }
