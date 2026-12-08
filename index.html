@@ -1707,7 +1707,14 @@
       set(v){ on = !!v; }
     };
   })();
-  ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => Snd.unlock(), { passive:true }));
+  /* Events that can count as the user's go-ahead for audio. On touch screens the browser only grants it when the finger
+     lifts (pointerup / touchend / click), never on pointerdown, so listening to pointerdown alone left phones silent. */
+  const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  const onGesture = fn => GESTURES.forEach(t => addEventListener(t, e => { if (t !== 'pointerdown' || e.pointerType === 'mouse') fn(); }, { passive:true }));
+  /* iOS: let page audio play with the ringer switch on silent, like a video would (Safari 16.4+) */
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+  /* the music primes its tracks first: some browsers spend a tap's go-ahead on the first audio started in it */
+  onGesture(() => { Music.unlock(); Snd.unlock(); });
   /* ---------- background music ----------
      Silent over the hero. Past it, "Broken Inside" plays under the swipe scene and the heartbreak; when the big screen's
      sign comes on (rant p .62) it crossfades to the game-show track, which carries on down the page. Scrolling back
@@ -1744,7 +1751,15 @@
     }
     return {
       zone(k){ want = k; if (unlocked && ctx && k !== cur) go(k); hint(); },
-      unlock(){ if (unlocked || !init()) return; ctx.resume().catch(() => {}); unlocked = true; if (want) go(want); hint(); },
+      unlock(){
+        if (!init()) return;
+        if (unlocked){ if (ctx.state !== 'running') ctx.resume().catch(() => {}); return; }   // iOS suspends audio when the tab is backgrounded
+        /* iOS lets a media element play later (from a scroll) only if play() was first called inside a tap: prime both tracks now.
+           Their gains are at 0, and the pause straight after keeps them from downloading until they are needed. */
+        Object.keys(SRC).forEach(n => { const a = el[n]; if (a.paused && n !== cur){ a.play().catch(() => {}); a.pause(); } });
+        /* only count as unlocked once the browser has really started audio; otherwise the next tap tries again */
+        ctx.resume().then(() => { if (unlocked || ctx.state !== 'running') return; unlocked = true; if (want) go(want); hint(); }).catch(() => {});
+      },
       setVol(v){ vol = v; level(); },
       setMuted(m){ muted = m; level(); },
       waiting(){ return !unlocked && !!want && !muted; }
@@ -1774,7 +1789,6 @@
     return { setMuted, muted: () => muted };
   })();
   function hint(){ const b = document.getElementById('sndBtn'); if (b) b.classList.toggle('hint', Music.waiting()); }
-  ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => Music.unlock(), { passive:true }));
 
 
   /* ---------- content: five things that matter, one question on each ---------- */
