@@ -404,8 +404,7 @@
   .pod.l .sil{filter:drop-shadow(3px -1px 0 rgba(150,180,255,.75)) drop-shadow(6px 0 10px rgba(110,155,255,.5))}
   .pod.r .sil{filter:drop-shadow(-3px -1px 0 rgba(255,122,166,.8)) drop-shadow(-6px 0 10px rgba(255,45,111,.5))}
   /* in the swipe scene's studio (and on the show's set) the players are the couple from the hero photo, each on a portrait card standing on
-     their podium, angled toward the other like the podium below it and rimmed in that podium's colour.
-     contestant-her.jpg / contestant-him.jpg are 320×426 crops of the 2× upscaled family.jpg */
+     their podium, angled toward the other like the podium below it and rimmed in that podium's colour. */
   .pod .pcard{position:absolute; left:7%; right:7%; bottom:47%; aspect-ratio:3 / 4; border-radius:10px; overflow:hidden; background:var(--stage-800)}
   .pod .pcard img{display:block; width:100%; height:100%; object-fit:cover; filter:contrast(1.04) saturate(1.05)}
   /* a glossy sheen across the card, and a soft floor shadow on its lower edge */
@@ -1128,8 +1127,8 @@
         <i class="st-beam b1"></i><i class="st-beam b2"></i><i class="st-beam b3"></i><i class="st-beam b4"></i>
         <div class="st-floor"></div>
         <div class="st-refl"></div>
-        <div class="pod l"><span class="pcard"><img src="contestant-her.jpg" width="320" height="426" alt="" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
-        <div class="pod r"><span class="pcard"><img src="contestant-him.jpg" width="320" height="426" alt="" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
+        <div class="pod l"><span class="pcard"><img src="contestant-her-portrait.webp" width="768" height="1024" alt="" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
+        <div class="pod r"><span class="pcard"><img src="contestant-him-portrait.webp" width="768" height="1024" alt="" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
       </div>
       <div class="st-slot" id="rantSlot" aria-hidden="true"></div>
       <div class="cam" id="rantCam">
@@ -1142,12 +1141,12 @@
         </h2>
       </div>
       <div class="sstack" aria-hidden="true">
-          <div class="scard"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&amp;h=900&amp;fit=crop&amp;crop=faces&amp;q=70&amp;fm=jpg" alt="" loading="lazy" onerror="this.remove()"><span class="nm">Marco, 33</span></div>
-          <div class="scard"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&amp;h=900&amp;fit=crop&amp;crop=faces&amp;q=70&amp;fm=jpg" alt="" loading="lazy" onerror="this.remove()"><span class="nm">Paolo, 36</span></div>
-          <div class="scard"><img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&amp;h=900&amp;fit=crop&amp;crop=faces&amp;q=70&amp;fm=jpg" alt="" loading="lazy" onerror="this.remove()"><span class="nm">James, 31</span></div>
+          <div class="scard"><img src="swipe-portraits/marco.png" alt="" loading="lazy" onerror="this.remove()"><span class="nm">Marco, 33</span></div>
+          <div class="scard"><img src="swipe-portraits/paolo.png" alt="" loading="lazy" onerror="this.remove()"><span class="nm">Paolo, 36</span></div>
+          <div class="scard"><img src="swipe-portraits/james.png" alt="" loading="lazy" onerror="this.remove()"><span class="nm">James, 31</span></div>
           <div class="scard match" id="mCard">
-            <div class="half l"><img src="https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=600&amp;h=900&amp;fit=crop&amp;crop=faces&amp;q=70&amp;fm=jpg" alt="" loading="lazy" onerror="this.remove()"></div>
-            <div class="half r"><img src="https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=600&amp;h=900&amp;fit=crop&amp;crop=faces&amp;q=70&amp;fm=jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+            <div class="half l"><img src="swipe-portraits/dayo.png" alt="" loading="lazy" onerror="this.remove()"></div>
+            <div class="half r"><img src="swipe-portraits/dayo.png" alt="" loading="lazy" onerror="this.remove()"></div>
             <span class="nm">Dayo, 35</span>
             <span class="qmark" id="qMark">?</span>
           </div>
@@ -1217,8 +1216,8 @@
       <i class="sb" style="--x:94%; --r:26deg; --d:-6s"></i>
       <div class="sh-rig"></div><div class="sh-rig r2"></div>
       <div class="sh-floor"></div>
-      <div class="pod l"><span class="pcard"><img src="contestant-her.jpg" width="320" height="426" alt="" loading="lazy" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
-      <div class="pod r"><span class="pcard"><img src="contestant-him.jpg" width="320" height="426" alt="" loading="lazy" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
+      <div class="pod l"><span class="pcard"><img src="contestant-her-portrait.webp" width="768" height="1024" alt="" loading="lazy" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
+      <div class="pod r"><span class="pcard"><img src="contestant-him-portrait.webp" width="768" height="1024" alt="" loading="lazy" decoding="async"></span><span class="base"><span class="ph"></span></span></div>
       <div class="st-crowd"></div>
       <div class="sh-dim"></div>
       <div class="sh-cold"></div>
