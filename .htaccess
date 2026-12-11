@@ -1,0 +1,32 @@
+# makeamoveshow.com (Namecheap, LiteSpeed/Apache). Tested in Apache before deploy: a broken .htaccess makes every page 500.
+
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# HTTPS and the bare domain: http://, www. and http://www. all land on https://makeamoveshow.com in one hop.
+# /.well-known/ stays reachable over plain HTTP for SSL certificate renewal.
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://makeamoveshow.com%{REQUEST_URI} [R=301,L]
+
+# Never serve working files. 404 rather than 403, so nothing confirms a path exists.
+# Dotfiles and dot-folders (.git, .github, .env, .htaccess, the deploy action's .ftp-deploy-sync-state.json), but not .well-known
+RewriteRule (^|/)\.(?!well-known(/|$)) - [R=404,L]
+RewriteRule ^docs(/|$) - [R=404,L,NC]
+RewriteRule \.(md|py|sh|yml|yaml|bak|log|zip|sql|gs)$ - [R=404,L,NC]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # Keep in step with what index.html loads: Google Fonts, its own images and music, Cloudflare Turnstile
+  # (script + iframe), and the waitlist POST to /waitlist.php. frame-ancestors 'none' stops clickjacking.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+</IfModule>

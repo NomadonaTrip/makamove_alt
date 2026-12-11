@@ -1,0 +1,34 @@
+# Uploads the site to Namecheap (makeamoveshow.com) over FTPS on every push to main.
+# Secrets (repo Settings → Secrets and variables → Actions): FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
+# The FTP account should be limited to public_html, so it can never reach ~/makeamove-private (the waitlist secrets).
+name: Deploy to Namecheap
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # pinned to the v4.4.0 commit, so a moved tag can't change what runs with the FTP password
+      - uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            docs/**
+            **/*.md
