@@ -8,11 +8,15 @@
  *   3. Cloudflare Turnstile token verified with Cloudflare (hostname + action pinned)
  *   4. per-IP limit
  *   5. name/email validation (same rules as the page)
- * Then it forwards to the Apps Script web app, which writes the row to the "Waitlist" Sheet.
+ * Then it forwards the sign-up to a Google Form whose address exists ONLY in the private config (the Form's own
+ * linked Sheet keeps the rows). The Form must not require sign-in (Settings → Responses: don't collect verified
+ * emails, don't limit to one response).
  *
  * Secrets live OUTSIDE the web root (~/makeamoveshow.com), in ~/makeamove-private/waitlist-config.php, which returns:
- *   ['turnstile_secret' => '...', 'gate_url' => 'https://script.google.com/macros/s/.../exec', 'gate_key' => '...']
- * The Apps Script URL and gate key never appear in the page or the repo.
+ *   ['turnstile_secret' => '...',
+ *    'form_url' => 'https://docs.google.com/forms/d/e/<ID>/formResponse',
+ *    'fields'   => ['name' => 'entry.N', 'email' => 'entry.N']]
+ * The Form's address and entry IDs never appear in the page or the repo.
  */
 
 declare(strict_types=1);
@@ -63,8 +67,14 @@ if (!is_readable($configPath)) {
     respond(500, false, $fallback);
 }
 $config = require $configPath;
-foreach (['turnstile_secret', 'gate_url', 'gate_key'] as $key) {
+foreach (['turnstile_secret', 'form_url'] as $key) {
     if (empty($config[$key]) || !is_string($config[$key])) {
+        error_log("waitlist.php: config missing '$key'");
+        respond(500, false, $fallback);
+    }
+}
+foreach (['name', 'email'] as $key) {
+    if (empty($config['fields'][$key]) || !is_string($config['fields'][$key])) {
         error_log("waitlist.php: config missing '$key'");
         respond(500, false, $fallback);
     }
@@ -147,33 +157,25 @@ if (strlen($email) > 254 || !preg_match(EMAIL_RE, $email) || !filter_var($email,
     respond(422, false, 'Enter an email like name@example.com.');
 }
 
-// ── Forward to the Apps Script (it answers with a 302; curl follows it as a GET, which is what Apps Script expects) ─
-$forward = curl_init($config['gate_url']);
+// ── Forward to the private Google Form (its linked Sheet stores the row) ──
+$f = $config['fields'];
+$forward = curl_init($config['form_url']);
 curl_setopt_array($forward, [
     CURLOPT_POST           => true,
-    CURLOPT_POSTFIELDS     => http_build_query(['name' => $name, 'email' => $email, 'key' => $config['gate_key']]),
+    CURLOPT_POSTFIELDS     => http_build_query([$f['name'] => $name, $f['email'] => $email]),
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_FOLLOWLOCATION => true,
     CURLOPT_MAXREDIRS      => 3,
     CURLOPT_TIMEOUT        => 20,
 ]);
-$body   = curl_exec($forward);
+curl_exec($forward);
 $status = (int) curl_getinfo($forward, CURLINFO_RESPONSE_CODE);
+$landed = (string) curl_getinfo($forward, CURLINFO_EFFECTIVE_URL);
 curl_close($forward);
-$reply = is_string($body) ? json_decode($body, true) : null;
 
-if (is_array($reply) && ($reply['ok'] ?? false) === true) {
+// Google answers 200 when the response is recorded; a sign-in page or a closed form means it wasn't
+if ($status === 200 && strpos($landed, 'accounts.google.com') === false && strpos($landed, 'closedform') === false) {
     respond(200, true);
 }
-$code = is_array($reply) ? (string) ($reply['error'] ?? '') : '';
-if ($code === 'busy') {
-    respond(429, false, 'We\'re busy right now. Please try again in a few minutes.');
-}
-if ($code === 'bad_name') {
-    respond(422, false, 'Use letters only in your name, like Ada Okafor-Bello.');
-}
-if ($code === 'bad_email') {
-    respond(422, false, 'Enter an email like name@example.com.');
-}
-error_log("waitlist.php: Apps Script failed (HTTP $status, error '$code')");
+error_log("waitlist.php: Google Form rejected the sign-up (HTTP $status)");
 respond(502, false, $fallback);
