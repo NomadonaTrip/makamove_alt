@@ -2,6 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- security: GitHub Pages can't send headers, so the policy rides in a meta tag. Keep it in step with what the page
+     loads: Google Fonts, its own images/music, and the waitlist POST to Google Forms (connect-src).
+     frame-ancestors is ignored in a meta tag; the anti-framing guard below covers clickjacking instead. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src https://docs.google.com; form-action 'self'; base-uri 'none'; object-src 'none'">
+<!-- anti-framing: the page stays hidden inside another site's frame (so its sign-up can't be clickjacked) and tries to
+     break out to the top window. Local previews (VS Code Live Preview frames the page) are allowed. -->
+<style id="noframe">html{display:none!important}</style>
+<script>
+(function(){
+  var ok = self === top || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (ok){ var s = document.getElementById('noframe'); s.parentNode.removeChild(s); }
+  else { try { top.location = self.location.href; } catch (_) {} }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Make A Move: meet the one who wants you</title>
 <meta name="description" content="Picture a first date where the big things are already settled: the family, the faith, the home you'll build. Make A Move is for singles who are done guessing.">
