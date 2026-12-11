@@ -10,7 +10,7 @@
  *   5. name/email validation (same rules as the page)
  * Then it forwards to the Apps Script web app, which writes the row to the "Waitlist" Sheet.
  *
- * Secrets live OUTSIDE the web root, in <home>/makeamove-private/waitlist-config.php, which returns:
+ * Secrets live OUTSIDE the web root (~/makeamoveshow.com), in ~/makeamove-private/waitlist-config.php, which returns:
  *   ['turnstile_secret' => '...', 'gate_url' => 'https://script.google.com/macros/s/.../exec', 'gate_key' => '...']
  * The Apps Script URL and gate key never appear in the page or the repo.
  */
