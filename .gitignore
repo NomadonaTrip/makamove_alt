@@ -1,7 +1,8 @@
+# local working material: never committed, never deployed
 prompts.md
-v3/.playwright-mcp/
+.claude/
 .playwright-mcp/
-index_backup_1.html
-index_backup_2.html
-index3.html
+v3/.playwright-mcp/
 docs/
+archive/
+Assets/img/originals/
